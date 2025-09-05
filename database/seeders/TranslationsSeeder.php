@@ -5,9 +5,7 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 
-use App\Models\TranslationKey;
-use App\Models\Translation;
-use App\Models\Locale;
+use Illuminate\Support\Facades\DB;
 
 
 class TranslationsSeeder extends Seeder
@@ -17,37 +15,36 @@ class TranslationsSeeder extends Seeder
      */
     public function run(): void
     {
-        // Step 1: create some keys
-        $keys = [
-            'auth.login.title',
-            'auth.logout',
-            'dashboard.welcome',
-        ];
+        $locales = DB::table('locales')->pluck('id', 'code')->toArray();
+        $keys = DB::table('translation_keys')->pluck('id')->toArray();
+        $tags = ['mobile' , 'desktop' , 'web', 'tablet'];
 
-        foreach ($keys as $keyStr) {
-            $key = TranslationKey::firstOrCreate(['key' => $keyStr]);
+        $translations = [];
+        $count = 0;
 
-            // Step 2: add translations for each locale
-            foreach (Locale::all() as $locale) {
-                $content = match ($locale->code) {
-                    'en' => $keyStr === 'auth.login.title' ? 'Login' :
-                            ($keyStr === 'auth.logout' ? 'Logout' : 'Welcome to the dashboard'),
-                    'fr' => $keyStr === 'auth.login.title' ? 'Connexion' :
-                            ($keyStr === 'auth.logout' ? 'Déconnexion' : 'Bienvenue sur le tableau de bord'),
-                    'es' => $keyStr === 'auth.login.title' ? 'Iniciar sesión' :
-                            ($keyStr === 'auth.logout' ? 'Cerrar sesión' : 'Bienvenido al panel'),
-                    default => $keyStr,
-                };
+        foreach ($keys as $keyId) {
+            $tag = $tags[array_rand($tags)];
+            foreach ($locales as $localeCode => $localeId) {
+                $translations[] = [
+                    'translation_key_id' => $keyId,
+                    'locale_id' => $localeId,
+                    'tag' => $tag,
+                    'content' => "Dummy translation for key {$keyId} in {$localeCode}",
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ];
 
-                Translation::updateOrCreate(
-                    [
-                        'translation_key_id' => $key->id,
-                        'locale_id' => $locale->id,
-                        'tag' => 'web',
-                    ],
-                    ['content' => $content]
-                );
+                $count++;
+
+                if ($count % 500 === 0) {
+                    DB::table('translations')->insert($translations);
+                    $translations = [];
+                }
             }
+        }
+
+        if (!empty($translations)) {
+            DB::table('translations')->insert($translations);
         }
     }
 }

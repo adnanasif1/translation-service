@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class Translation extends Model
 {
+    use HasFactory;
+
     protected $fillable = ['translation_key_id', 'locale_id', 'tag', 'content'];
 
     public function key()

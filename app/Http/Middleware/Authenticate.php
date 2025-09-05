@@ -10,8 +10,11 @@ class Authenticate extends Middleware
     /**
      * Get the path the user should be redirected to when they are not authenticated.
      */
-    protected function redirectTo(Request $request): ?string
+    protected function redirectTo(Request $request)
     {
-        return $request->expectsJson() ? null : route('login');
+        // Always return JSON error instead of redirect
+        if (!$request->expectsJson()) {
+            abort(response()->json(['message' => 'Unauthenticated.'], 401));
+        }
     }
 }

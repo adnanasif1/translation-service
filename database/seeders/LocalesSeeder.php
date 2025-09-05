@@ -18,6 +18,8 @@ class LocalesSeeder extends Seeder
             ['code' => 'en', 'name' => 'English'],
             ['code' => 'fr', 'name' => 'French'],
             ['code' => 'es', 'name' => 'Spanish'],
+            ['code' => 'de', 'name' => 'German'],
+            ['code' => 'it', 'name' => 'Italian'],
         ];
 
         foreach ($locales as $locale) {
